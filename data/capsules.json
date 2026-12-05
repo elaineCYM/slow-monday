@@ -1,5 +1,65 @@
 [
   {
+    "id": "0c3e71044a",
+    "name": "Capsule Look #7",
+    "item_ids": [
+      "13b2cf4992",
+      "bc2f56d389"
+    ],
+    "item_titles": [
+      "Power Play Stitch Up Fleece Sweat Pant - Pink Rose-Scarlet",
+      "Training Oversized T-Shirt"
+    ],
+    "tuck_style": "tucked",
+    "avatar_image": "/static/media/capsule_0c3e71044a.jpg",
+    "created_at": 1796453700
+  },
+  {
+    "id": "4b9742eba9",
+    "name": "Capsule Look #6",
+    "item_ids": [
+      "13b2cf4992",
+      "sample-lskd-hoodie"
+    ],
+    "item_titles": [
+      "BCAM Unisex Oversized Hoodie - Black",
+      "Power Play Stitch Up Fleece Sweat Pant - Pink Rose-Scarlet"
+    ],
+    "tuck_style": "untucked",
+    "avatar_image": "/static/media/capsule_4b9742eba9.jpg",
+    "created_at": 1796452697
+  },
+  {
+    "id": "a8444c31eb",
+    "name": "Capsule Look #5",
+    "item_ids": [
+      "3b73bba625",
+      "c4c3674b22"
+    ],
+    "item_titles": [
+      "Everyday Seamless Short Sleeve Top",
+      "Amy Stretch & Stride Pocket Run Shorts"
+    ],
+    "tuck_style": "untucked",
+    "avatar_image": "/static/media/capsule_a8444c31eb.jpg",
+    "created_at": 1796452263
+  },
+  {
+    "id": "6bd76d6a9e",
+    "name": "Capsule Look #4",
+    "item_ids": [
+      "bc2f56d389",
+      "c4c3674b22"
+    ],
+    "item_titles": [
+      "Amy Stretch & Stride Pocket Run Shorts",
+      "Training Oversized T-Shirt"
+    ],
+    "tuck_style": "untucked",
+    "avatar_image": "/static/media/capsule_6bd76d6a9e.jpg",
+    "created_at": 1796451334
+  },
+  {
     "id": "d95dc4cbec",
     "name": "Capsule Look #3",
     "item_ids": [

@@ -661,6 +661,12 @@
         btnOut.className = capsuleTuckStyle === 'untucked' ? activeCls : idleCls;
         btnIn.className = capsuleTuckStyle === 'tucked' ? activeCls : idleCls;
       }
+      const selected = items.filter(i => capsuleSelectedIds.includes(i.id));
+      const captionEl = document.getElementById('capsule-active-caption');
+      if (captionEl && isCapsuleReady(selected)) {
+        const tuckLabel = capsuleTuckStyle === 'tucked' ? 'Tucked In' : 'Tucked Out';
+        captionEl.textContent = `Ready · ${selected.map(i => i.title).join(' + ')} (${tuckLabel}) — click Step into the Fitting Room.`;
+      }
     }
 
     function renderCapsulePicker() {
@@ -789,8 +795,10 @@
       const look = capsuleLooks.find(l => l.id === id);
       if (!look) return;
       capsuleSelectedIds = [...look.item_ids];
+      setTuckStyle(look.tuck_style || 'untucked');
       document.getElementById('capsule-mirror-img').src = look.avatar_image;
-      document.getElementById('capsule-active-caption').textContent = `${look.name} · Wearing: ${look.item_titles.join(', ')}`;
+      const tuckLabel = (look.tuck_style || 'untucked') === 'tucked' ? 'Tucked In' : 'Tucked Out';
+      document.getElementById('capsule-active-caption').textContent = `${look.name} (${tuckLabel}) · Wearing: ${look.item_titles.join(', ')}`;
       renderCapsulePicker();
     }
 

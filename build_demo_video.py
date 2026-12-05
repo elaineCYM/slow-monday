@@ -1,5 +1,6 @@
 """Generate the 3-minute (180s) Slow Sunday hackathon demo video with exact 10s/50s/90s/30s pacing."""
 
+import json
 import math
 import random
 import struct
@@ -14,6 +15,7 @@ from PIL import Image, ImageDraw, ImageFont
 BASE_DIR = Path(__file__).resolve().parent
 MEDIA_DIR = BASE_DIR / "static" / "media"
 UI_DIR = BASE_DIR / "demo_raw" / "ui_frames"
+EVENTS_FILE = BASE_DIR / "demo_raw" / "ui_events.json"
 AUDIO_MP3 = BASE_DIR / "demo_lofi.mp3"
 OUT_VIDEO = BASE_DIR / "slow_sunday_demo.mp4"
 CLICKS_WAV = BASE_DIR / "demo_keyclicks.wav"
@@ -161,17 +163,21 @@ def collect_all_keystrokes() -> List[float]:
     clicks: List[float] = []
     lines = [
         # 0:00 - 0:10 (10s): Target audience & value proposition
-        ("Built for women 25-35 trading fast fashion for lasting wardrobes.", 0.5, 22.0),
+        ("Built for anyone trading fast fashion for lasting, quality pieces.", 0.5, 22.0),
         ("Slow Sunday: paste any link -> illustrated wardrobe + 'Worth It?' audit.", 4.5, 22.0),
 
-        # 0:10 - 1:00 (50s): Live feature demo + user story
-        ("Maya, 29, pastes a link instead of keeping 20 shopping tabs.", 10.6, 22.0),
-        ("https://us.lskd.co/products/power-play-stitch-up-fleece-sweat-pant-pink-rose-scarlet", 14.0, 14.0),
-        ("Already in her wardrobe? Slow Sunday skips re-rendering ($0).", 22.0, 22.0),
-        ("She opens 'Craft & Price Note' to check if US$88 is worth it.", 27.5, 22.0),
-        ("Compares Original Photo vs Slow Sunday Illustration & fiber specs.", 33.5, 22.0),
-        ("In Capsule Wardrobe, single-piece try-on defaults to black tee & joggers.", 40.5, 22.0),
-        ("Mirror avatar tries on her look; Flat-Lay Studio runs the 3-Outfit Check.", 49.0, 22.0),
+        # 0:10 - 1:00 (50s): Live feature demo + user story (unhurried Analyze + full-body Capsule)
+        ("Before buying, they paste a link instead of juggling 20 tabs.", 10.2, 26.0),
+        ("https://us.lskd.co/products/power-play-stitch-up-fleece-sweat-pant-pink-rose-scarlet", 13.0, 36.0),
+        ("Already in her wardrobe? Slow Sunday skips re-rendering ($0).", 16.2, 26.0),
+        ("She sorts by Tops First, then clicks Analyze to audit the garment.", 19.8, 26.0),
+        ("Gemini 4 Hydrogen reviews the price-to-craft verdict: Fair for Craft.", 22.8, 24.0),
+        ("Toggles Original Photo to inspect real seams, then reads full fabric specs:", 26.8, 24.0),
+        ("Material durability (pilling risk), construction & 3-5 season lifespan.", 31.2, 24.0),
+        ("In Capsule Wardrobe, default avatar wears black tee & joggers.", 36.6, 26.0),
+        ("Mixes Seamless Top + Run Shorts -> clicks Step into Fitting Room.", 40.5, 26.0),
+        ("Swaps to Oversized Hoodie + Pink Fleece Pant for a cozy look.", 47.0, 26.0),
+        ("Swaps to Oversized Tee & toggles Tucked In / Tucked Out styling.", 53.2, 26.0),
 
         # 1:00 - 2:30 (90s): Technicality & Gemini usage
         # Part A (60 - 90s): Extraction & Illustration Pipeline
@@ -238,24 +244,99 @@ def generate_keyclicks_wav(clicks: List[float], out_path: Path) -> None:
         wf.writeframes(bytes(pcm))
 
 
+def build_mouse_events() -> List[Tuple[float, int, int, str]]:
+    """Load exact viewport coordinates so cursor, click ripple, audio & UI switch are 100% synced."""
+    ev = json.loads(EVENTS_FILE.read_text(encoding="utf-8"))
+    return [
+        (12.9, *ev["url_input"], "Focus URL"),
+        (16.0, *ev["illustrate_btn"], "Click Illustrate"),
+        (19.8, *ev["sort_select"], "Sort: Tops First"),
+        (22.5, *ev["pant_analyze"], "Click Analyze"),
+        (26.5, *ev["mode_orig"], "Original Photo"),
+        (36.5, *ev["tab_capsule"], "Capsule Wardrobe"),
+        (40.8, *ev["pick_top1"], "Pick Top"),
+        (42.1, *ev["pick_shorts"], "Pick Shorts"),
+        (43.4, *ev["dress_btn"], "Step into Fitting Room"),
+        (47.3, *ev["pick_hoodie"], "Pick Hoodie"),
+        (48.6, *ev["pick_pant"], "Pick Sweat Pant"),
+        (49.9, *ev["dress_btn_2"], "Step into Fitting Room"),
+        (53.6, *ev["pick_tee"], "Pick Oversized Tee"),
+        (54.9, *ev["tuck_in"], "Tucked In"),
+        (56.2, *ev["dress_btn_3"], "Step into Fitting Room"),
+    ]
+
+
+def cursor_pos_at(t: float, events: List[Tuple[float, int, int, str]]) -> Tuple[int, int]:
+    """Smoothly interpolate mouse cursor between click targets."""
+    if t <= events[0][0]:
+        return events[0][1], events[0][2]
+    for i in range(len(events) - 1):
+        t0, x0, y0, _ = events[i]
+        t1, x1, y1, _ = events[i + 1]
+        if t0 <= t <= t1:
+            move_start = max(t0 + 0.15, t1 - 0.45)
+            if t < move_start:
+                return x0, y0
+            u = min(1.0, (t - move_start) / max(0.01, t1 - move_start))
+            u = u * u * (3.0 - 2.0 * u)
+            return int(x0 + (x1 - x0) * u), int(y0 + (y1 - y0) * u)
+    return events[-1][1], events[-1][2]
+
+
+def draw_cursor_and_clicks(draw: ImageDraw.ImageDraw, t: float, events: List[Tuple[float, int, int, str]]) -> None:
+    """Draw a pointer cursor and expanding click ripple + pill badge on clicks."""
+    cx, cy = cursor_pos_at(t, events)
+
+    for ts, ex, ey, label in events:
+        dt = t - ts
+        if 0.0 <= dt <= 0.55:
+            p = dt / 0.55
+            r = int(8 + 26 * p)
+            draw.ellipse((ex - r, ey - r, ex + r, ey + r), outline=SAGE, width=3)
+            if dt <= 0.48:
+                bw = int(draw.textlength(label, font=F_SMALL)) + 20
+                bx = min(W - bw - 20, ex + 16)
+                by = max(20, ey - 32)
+                draw.rounded_rectangle((bx, by, bx + bw, by + 26), radius=13, fill=TERM_BG)
+                draw.text((bx + 10, by + 5), label, font=F_SMALL, fill=TERM_TEXT)
+
+    poly = [
+        (cx, cy),
+        (cx, cy + 20),
+        (cx + 5, cy + 15),
+        (cx + 10, cy + 24),
+        (cx + 13, cy + 22),
+        (cx + 8, cy + 13),
+        (cx + 15, cy + 13),
+    ]
+    draw.polygon(poly, fill=CARD, outline=INK)
+
+
 def main() -> None:
-    print("Loading real UI captures & generating 180s keyclick audio...")
-    clicks = collect_all_keystrokes()
+    print("Loading real UI captures & generating 180s keyclick + mouse audio...")
+    mouse_events = build_mouse_events()
+    clicks = collect_all_keystrokes() + [ev[0] for ev in mouse_events]
     generate_keyclicks_wav(clicks, CLICKS_WAV)
 
     ui_landing = load_ui("01_landing.png")
     type_frames = [load_ui(p.name) for p in sorted(UI_DIR.glob("02_type_*.png"))]
     ui_banner = load_ui("03_submitted_banner.png")
+    ui_sorted = load_ui("03b_sorted_tops.png")
+    ui_before_analyze = load_ui("03c_before_analyze.png")
     ui_drawer_illus = load_ui("04_drawer_illus.png")
     ui_drawer_orig = load_ui("05_drawer_orig.png")
+    ui_drawer_mat = load_ui("05b_drawer_material.png")
+    ui_before_capsule = load_ui("05b_before_capsule.png")
     ui_cap_def = load_ui("06_capsule_default.png")
-    ui_mix_s1 = load_ui("07_mix_select1.png")
+    ui_mix_s1a = load_ui("07_mix_s1a.png")
+    ui_mix_s1b = load_ui("07_mix_s1b.png")
     ui_mix_l1 = load_ui("07_mix_look1.png")
-    ui_mix_s2 = load_ui("08_mix_select2.png")
+    ui_mix_s2a = load_ui("08_mix_s2a.png")
+    ui_mix_s2b = load_ui("08_mix_s2b.png")
     ui_mix_l2 = load_ui("08_mix_look2.png")
-    ui_mix_s3 = load_ui("09_mix_select3.png")
+    ui_mix_s3a = load_ui("09_mix_s3a.png")
+    ui_mix_tucked = load_ui("09_mix_tucked_in.png")
     ui_mix_l3 = load_ui("09_mix_look3.png")
-    ui_flatlay = load_ui("10_flatlay.png")
 
     img_pant_orig = load_card_image("13b2cf4992_orig.jpg", (230, 310))
     img_pant_illus = load_card_image("13b2cf4992_illus.jpg", (230, 310))
@@ -305,53 +386,87 @@ def main() -> None:
             draw = ImageDraw.Draw(canvas)
             draw_header(draw, "Just Build Lah! · Pitch")
             draw.rounded_rectangle((110, 170, W - 110, 560), radius=32, fill=CARD, outline=BORDER, width=2)
-            draw_typed_block(draw, (W // 2, 230), "Built for women 25-35 trading fast fashion for lasting wardrobes.", t, 0.5, F_TYPE_MD, 960, INK, 22.0, line_height=30, centered=True)
+            draw_typed_block(draw, (W // 2, 230), "Built for anyone trading fast fashion for lasting, quality pieces.", t, 0.5, F_TYPE_MD, 960, INK, 22.0, line_height=30, centered=True)
             if t >= 4.2:
                 draw.rounded_rectangle((140, 340, W - 140, 455), radius=26, fill=SAGE_BG, outline=SAGE, width=2)
                 draw_typed_block(draw, (W // 2, 378), "Slow Sunday: paste any link -> illustrated wardrobe + 'Worth It?' audit.", t, 4.5, F_TYPE_MD, 900, SAGE_INK, 22.0, line_height=30, cursor_after_done=True, centered=True)
 
         elif t < 60.0:
-            # 0:10 - 1:00 (50s): Live Feature Demo + User Story
-            if t < 21.5:
-                if t < 14.0:
+            # 0:10 - 1:00 (50s): Frame-accurate Live Demo (unhurried Analyze + full-body Capsule)
+            if t < 16.0:
+                if t < 13.0:
                     canvas = ui_landing.copy()
                 else:
-                    frac = (t - 14.0) / (21.5 - 14.0)
+                    frac = (t - 13.0) / (16.0 - 13.0)
                     idx = min(len(type_frames) - 1, int(frac * len(type_frames)))
                     canvas = type_frames[idx].copy()
                 draw = ImageDraw.Draw(canvas)
-                draw_caption_bar(draw, "User Story", "Maya, 29, pastes a link instead of keeping 20 shopping tabs.", t, 10.6, 22.0)
-            elif t < 31.0:
-                canvas = ui_drawer_illus.copy() if (t < 24.5 or t >= 28.0) else ui_drawer_orig.copy()
+                draw_caption_bar(draw, "User Story", "Before buying, they paste a link instead of juggling 20 tabs.", t, 10.2, 26.0)
+            elif t < 19.8:
+                canvas = ui_banner.copy()
                 draw = ImageDraw.Draw(canvas)
-                draw_caption_bar(draw, "Craft & Price Note", "She opens 'Craft & Price Note' to check if US$88 is worth it.", t, 21.5, 22.0)
-            elif t < 54.0:
-                if t < 35.0:
-                    canvas = ui_cap_def.copy()
-                    tag = "Capsule Wardrobe"
-                    cap = "In Capsule Wardrobe, default avatar wears black tee & joggers."
-                    cstart = 31.2
-                elif t < 41.5:
-                    canvas = ui_mix_s1.copy() if t < 37.2 else ui_mix_l1.copy()
-                    tag = "Mix & Match · Look 1"
-                    cap = "Maya mixes Seamless Top + Run Shorts -> tries them on in the mirror."
-                    cstart = 35.2
-                elif t < 48.0:
-                    canvas = ui_mix_s2.copy() if t < 43.5 else ui_mix_l2.copy()
-                    tag = "Mix & Match · Look 2"
-                    cap = "Swaps to Oversized Hoodie + Pink Fleece Pant to test another vibe."
-                    cstart = 41.7
+                draw_caption_bar(draw, "Zero-Token Cache", "Already in her wardrobe? Slow Sunday skips re-rendering ($0).", t, 16.2, 26.0)
+            elif t < 22.5:
+                canvas = ui_sorted.copy() if t < 21.2 else ui_before_analyze.copy()
+                draw = ImageDraw.Draw(canvas)
+                draw_caption_bar(draw, "Sort & Inspect", "She sorts by Tops First, then clicks Analyze to audit the garment.", t, 19.8, 26.0)
+            elif t < 36.5:
+                if t < 26.5:
+                    canvas = ui_drawer_illus.copy()
+                    tag = "Craft & Price Note"
+                    cap = "Gemini 4 Hydrogen reviews the price-to-craft verdict: Fair for Craft."
+                    cstart = 22.8
+                elif t < 30.0:
+                    canvas = ui_drawer_orig.copy()
+                    tag = "Original Photo"
+                    cap = "Toggles Original Photo to inspect real seams, then reads full fabric specs:"
+                    cstart = 26.8
                 else:
-                    canvas = ui_mix_s3.copy() if t < 50.0 else ui_mix_l3.copy()
-                    tag = "Mix & Match · Look 3"
-                    cap = "Swaps top to Oversized Tee — comparing 3 looks before buying."
-                    cstart = 48.2
+                    canvas = ui_drawer_mat.copy()
+                    tag = "Material & Durability"
+                    cap = "Material durability (pilling risk), construction & 3-5 season lifespan."
+                    cstart = 31.2
                 draw = ImageDraw.Draw(canvas)
                 draw_caption_bar(draw, tag, cap, t, cstart, 24.0)
             else:
-                canvas = ui_flatlay.copy()
+                if t < 40.8:
+                    canvas = ui_before_capsule.copy() if t < 37.0 else ui_cap_def.copy()
+                    tag = "Capsule Wardrobe"
+                    cap = "In Capsule Wardrobe, default avatar wears black tee & joggers."
+                    cstart = 36.6
+                elif t < 47.3:
+                    if t < 42.1:
+                        canvas = ui_mix_s1a.copy()
+                    elif t < 43.4:
+                        canvas = ui_mix_s1b.copy()
+                    else:
+                        canvas = ui_mix_l1.copy()
+                    tag = "Mix & Match · Look 1"
+                    cap = "Mixes Seamless Top + Run Shorts -> clicks Step into Fitting Room."
+                    cstart = 40.5
+                elif t < 53.6:
+                    if t < 48.6:
+                        canvas = ui_mix_s2a.copy()
+                    elif t < 49.9:
+                        canvas = ui_mix_s2b.copy()
+                    else:
+                        canvas = ui_mix_l2.copy()
+                    tag = "Mix & Match · Look 2"
+                    cap = "Swaps to Oversized Hoodie + Pink Fleece Pant for a cozy look."
+                    cstart = 47.0
+                else:
+                    if t < 54.9:
+                        canvas = ui_mix_s3a.copy()
+                    elif t < 56.2:
+                        canvas = ui_mix_tucked.copy()
+                    else:
+                        canvas = ui_mix_l3.copy()
+                    tag = "Mix & Match · Tucked In/Out"
+                    cap = "Swaps to Oversized Tee & toggles Tucked In / Tucked Out styling."
+                    cstart = 53.2
                 draw = ImageDraw.Draw(canvas)
-                draw_caption_bar(draw, "Flat-Lay Studio", "Flat-Lay Studio runs the 3-Outfit Check before spending a dollar.", t, 54.2, 24.0)
+                draw_caption_bar(draw, tag, cap, t, cstart, 26.0)
+            draw_cursor_and_clicks(draw, t, mouse_events)
 
         elif t < 150.0:
             # 1:00 - 2:30 (90s): Technicality & Use of Gemini

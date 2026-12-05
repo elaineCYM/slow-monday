@@ -181,6 +181,21 @@ class BillingOptimizationTests(unittest.TestCase):
             prompt = mock_cli.call_args[0][0][1]
             self.assertIn("relaxed black joggers", prompt)
 
+    def test_same_outfit_different_tuck_style_renders_separately(self) -> None:
+        with patch("gemini_service._run_gemini") as mock_cli:
+            def fake_cli(args, **kwargs):
+                Path(args[-1]).write_bytes(b"rendered-tucked")
+                return ""
+            mock_cli.side_effect = fake_cli
+            # Seeded look-1 is untucked; requesting tucked must render a new look
+            res = slow_app.capsule_try_on(
+                slow_app.CapsuleTryOnRequest(item_ids=["top-1", "bot-1"], tuck_style="tucked")
+            )
+            self.assertEqual(res["tuck_style"], "tucked")
+            self.assertNotEqual(res["id"], "look-1")
+            mock_cli.assert_called_once()
+            self.assertIn("neatly tucked", mock_cli.call_args[0][0][1])
+
     def test_duplicate_category_capsule_rejected_before_gemini(self) -> None:
         items = slow_app._load_items()
         items.append({**items[0], "id": "top-2", "url": "https://example.com/products/white-tee"})
