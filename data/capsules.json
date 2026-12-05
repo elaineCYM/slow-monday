@@ -1,52 +1,37 @@
 [
   {
-    "id": "0c3e71044a",
-    "name": "Capsule Look #7",
+    "id": "cf1114ce73",
+    "name": "Capsule Look #3",
     "item_ids": [
-      "13b2cf4992",
-      "bc2f56d389"
-    ],
-    "item_titles": [
-      "Power Play Stitch Up Fleece Sweat Pant - Pink Rose-Scarlet",
-      "Training Oversized T-Shirt"
-    ],
-    "tuck_style": "tucked",
-    "avatar_image": "/static/media/capsule_0c3e71044a.jpg",
-    "created_at": 1796453700
-  },
-  {
-    "id": "4b9742eba9",
-    "name": "Capsule Look #6",
-    "item_ids": [
-      "13b2cf4992",
+      "433b4b6358",
       "sample-lskd-hoodie"
     ],
     "item_titles": [
       "BCAM Unisex Oversized Hoodie - Black",
-      "Power Play Stitch Up Fleece Sweat Pant - Pink Rose-Scarlet"
+      "Run Around 2-In-1 Shorts"
     ],
-    "tuck_style": "untucked",
-    "avatar_image": "/static/media/capsule_4b9742eba9.jpg",
-    "created_at": 1796452697
+    "tuck_style": "tucked",
+    "avatar_image": "/static/media/capsule_cf1114ce73.jpg",
+    "created_at": 1796454371
   },
   {
-    "id": "a8444c31eb",
-    "name": "Capsule Look #5",
+    "id": "869cdeb17b",
+    "name": "Capsule Look #2",
     "item_ids": [
-      "3b73bba625",
+      "bc2f56d389",
       "c4c3674b22"
     ],
     "item_titles": [
-      "Everyday Seamless Short Sleeve Top",
-      "Amy Stretch & Stride Pocket Run Shorts"
+      "Amy Stretch & Stride Pocket Run Shorts",
+      "Training Oversized T-Shirt"
     ],
-    "tuck_style": "untucked",
-    "avatar_image": "/static/media/capsule_a8444c31eb.jpg",
-    "created_at": 1796452263
+    "tuck_style": "tucked",
+    "avatar_image": "/static/media/capsule_869cdeb17b.jpg",
+    "created_at": 1796454325
   },
   {
-    "id": "6bd76d6a9e",
-    "name": "Capsule Look #4",
+    "id": "e13ae47fc8",
+    "name": "Capsule Look #1",
     "item_ids": [
       "bc2f56d389",
       "c4c3674b22"
@@ -56,50 +41,7 @@
       "Training Oversized T-Shirt"
     ],
     "tuck_style": "untucked",
-    "avatar_image": "/static/media/capsule_6bd76d6a9e.jpg",
-    "created_at": 1796451334
-  },
-  {
-    "id": "d95dc4cbec",
-    "name": "Capsule Look #3",
-    "item_ids": [
-      "37aac832a0",
-      "433b4b6358"
-    ],
-    "item_titles": [
-      "Twist Sports Bra D/DD/E - Black",
-      "Run Around 2-In-1 Shorts"
-    ],
-    "tuck_style": "untucked",
-    "avatar_image": "/static/media/capsule_d95dc4cbec.jpg",
-    "created_at": 1796451193
-  },
-  {
-    "id": "565eeb75a3",
-    "name": "Capsule Look #2",
-    "item_ids": [
-      "433b4b6358",
-      "bc2f56d389"
-    ],
-    "item_titles": [
-      "Training Oversized T-Shirt",
-      "Run Around 2-In-1 Shorts"
-    ],
-    "avatar_image": "/static/media/capsule_565eeb75a3.jpg",
-    "created_at": 1796450962
-  },
-  {
-    "id": "38828cbe9d",
-    "name": "Capsule Look #1",
-    "item_ids": [
-      "13b2cf4992",
-      "bc2f56d389"
-    ],
-    "item_titles": [
-      "Power Play Stitch Up Fleece Sweat Pant - Pink Rose-Scarlet",
-      "Training Oversized T-Shirt"
-    ],
-    "avatar_image": "/static/media/capsule_38828cbe9d.jpg",
-    "created_at": 1796450919
+    "avatar_image": "/static/media/capsule_e13ae47fc8.jpg",
+    "created_at": 1796454297
   }
 ]

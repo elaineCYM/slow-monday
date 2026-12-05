@@ -162,40 +162,39 @@ def draw_header(draw: ImageDraw.ImageDraw, badge: str) -> None:
 def collect_all_keystrokes() -> List[float]:
     clicks: List[float] = []
     lines = [
-        # 0:00 - 0:10 (10s): Target audience & value proposition
-        ("Built for anyone trading fast fashion for lasting, quality pieces.", 0.5, 22.0),
-        ("Slow Sunday: paste any link -> illustrated wardrobe + 'Worth It?' audit.", 4.5, 22.0),
+        # 0:00 - 0:12 (12s): Target audience & value proposition
+        ("Built for anyone trading fast fashion for lasting, quality pieces.", 0.6, 20.0),
+        ("Slow Sunday: paste any link -> illustrated wardrobe + 'Worth It?' audit.", 5.2, 20.0),
 
-        # 0:10 - 1:00 (50s): Live feature demo + user story (unhurried Analyze + full-body Capsule)
-        ("Before buying, they paste a link instead of juggling 20 tabs.", 10.2, 26.0),
-        ("https://us.lskd.co/products/power-play-stitch-up-fleece-sweat-pant-pink-rose-scarlet", 13.0, 36.0),
-        ("Already in her wardrobe? Slow Sunday skips re-rendering ($0).", 16.2, 26.0),
-        ("She sorts by Tops First, then clicks Analyze to audit the garment.", 19.8, 26.0),
-        ("Gemini 4 Hydrogen reviews the price-to-craft verdict: Fair for Craft.", 22.8, 24.0),
-        ("Toggles Original Photo to inspect real seams, then reads full fabric specs:", 26.8, 24.0),
-        ("Material durability (pilling risk), construction & 3-5 season lifespan.", 31.2, 24.0),
-        ("In Capsule Wardrobe, default avatar wears black tee & joggers.", 36.6, 26.0),
-        ("Mixes Seamless Top + Run Shorts -> clicks Step into Fitting Room.", 40.5, 26.0),
-        ("Swaps to Oversized Hoodie + Pink Fleece Pant for a cozy look.", 47.0, 26.0),
-        ("Swaps to Oversized Tee & toggles Tucked In / Tucked Out styling.", 53.2, 26.0),
+        # 0:12 - 1:25 (73s): Unhurried Live Product Demo
+        ("Before buying, they paste a link instead of juggling 20 tabs.", 12.2, 24.0),
+        ("https://us.lskd.co/products/power-play-stitch-up-fleece-sweat-pant-pink-rose-scarlet", 15.3, 30.0),
+        ("Already in her wardrobe? Slow Sunday skips re-rendering ($0).", 19.8, 24.0),
+        ("She sorts by Tops First, then clicks Analyze to audit the garment.", 25.2, 24.0),
+        ("Gemini 4 Hydrogen reviews the price-to-craft verdict: Fair for Craft.", 29.3, 22.0),
+        ("Toggles Original Photo to inspect real seams, then reads full fabric specs:", 34.8, 22.0),
+        ("70% cotton / 30% poly fleece: soft & breathable, notes pilling risk.", 39.5, 28.0),
+        ("Inspects balloon-leg cut, elastic cuffs & contrast coverstitching.", 43.0, 28.0),
+        ("Cold wash inside out, line dry · Est. 3-5 seasons lifespan.", 46.5, 28.0),
+        ("In Capsule Wardrobe, default avatar wears black tee & joggers.", 50.3, 24.0),
+        ("Mixes Seamless Top + Run Shorts -> clicks Step into Fitting Room.", 56.2, 24.0),
+        ("Swaps to Oversized Hoodie + Pink Fleece Pant for a cozy look.", 65.8, 24.0),
+        ("Swaps to Oversized Tee & toggles Tucked In / Tucked Out styling.", 75.3, 24.0),
 
-        # 1:00 - 2:30 (90s): Technicality & Gemini usage
-        # Part A (60 - 90s): Extraction & Illustration Pipeline
-        ("1. URL Extraction: gemini-4-neon + url_context + google_search", 61.5, 22.0),
-        ("   -> Strict JSON schema outputs title, price, fabric, category & CDNs", 66.0, 22.0),
-        ("2. Painterly Illustration: gemini-nano-banana-2.1 + style_ref.jpg", 72.0, 22.0),
-        ("   -> Strips models/backgrounds; preserves 99% cut, print & color", 77.5, 22.0),
-        ("   -> Truncates product description[:300] to keep input tokens lean", 83.0, 22.0),
-        # Part B (90 - 120s): Multimodal Craft Audit & Try-On Conditioning
-        ("3. 'Worth It?' Tailor Audit: gemini-4-hydrogen (image + text)", 91.5, 22.0),
-        ("   -> Evaluates pilling risk, seam craft, care & lifespan vs price", 97.0, 22.0),
-        ("4. Virtual Try-On: gemini-nano-banana-2.1 multi-image conditioning", 103.5, 22.0),
-        ("   -> Capped at 6 garment images; auto-fills missing black tee/joggers", 109.5, 22.0),
-        # Part C (120 - 150s): Zero-Waste Billing & Concurrency Engine
-        ("5. Startup Billing Engine (FastAPI):", 121.5, 22.0),
-        ("   [ok] _normalize_url + url_cache.json -> $0 on repeat/deleted links", 126.0, 24.0),
-        ("   [ok] _run_deduped lock -> prevents 2x concurrent API billing", 132.5, 24.0),
-        ("   [ok] Fail-cheaply validation + 11/11 unit tests pass in 0.18s", 139.0, 24.0),
+        # 1:25 - 2:30 (65s): Crisp, faster Technicality & Gemini usage
+        ("1. URL Extraction: gemini-4-neon + url_context + google_search", 86.0, 28.0),
+        ("   -> Strict JSON schema outputs title, price, fabric, category & CDNs", 89.2, 28.0),
+        ("2. Painterly Illustration: gemini-nano-banana-2.1 + style_ref.jpg", 93.5, 28.0),
+        ("   -> Strips models/backgrounds; preserves 99% cut, print & color", 97.0, 28.0),
+        ("   -> Truncates product description[:300] to keep input tokens lean", 100.8, 28.0),
+        ("3. 'Worth It?' Tailor Audit: gemini-4-hydrogen (image + text)", 108.0, 28.0),
+        ("   -> Evaluates pilling risk, seam craft, care & lifespan vs price", 112.0, 28.0),
+        ("4. Virtual Try-On: gemini-nano-banana-2.1 multi-image conditioning", 116.5, 28.0),
+        ("   -> Capped at 6 garment images; auto-fills missing black tee/joggers", 120.5, 28.0),
+        ("5. Startup Billing Engine (FastAPI):", 129.0, 28.0),
+        ("   [ok] _normalize_url -> $0 on active duplicates; delete lets you re-render", 132.5, 30.0),
+        ("   [ok] _run_deduped lock -> prevents 2x concurrent API billing", 137.5, 30.0),
+        ("   [ok] Fail-cheaply validation + 12/12 unit tests pass in 0.19s", 142.0, 30.0),
 
         # 2:30 - 3:00 (30s): Wrap & Selling Points
         ("Why Slow Sunday Wins:", 151.0, 20.0),
@@ -248,21 +247,21 @@ def build_mouse_events() -> List[Tuple[float, int, int, str]]:
     """Load exact viewport coordinates so cursor, click ripple, audio & UI switch are 100% synced."""
     ev = json.loads(EVENTS_FILE.read_text(encoding="utf-8"))
     return [
-        (12.9, *ev["url_input"], "Focus URL"),
-        (16.0, *ev["illustrate_btn"], "Click Illustrate"),
-        (19.8, *ev["sort_select"], "Sort: Tops First"),
-        (22.5, *ev["pant_analyze"], "Click Analyze"),
-        (26.5, *ev["mode_orig"], "Original Photo"),
-        (36.5, *ev["tab_capsule"], "Capsule Wardrobe"),
-        (40.8, *ev["pick_top1"], "Pick Top"),
-        (42.1, *ev["pick_shorts"], "Pick Shorts"),
-        (43.4, *ev["dress_btn"], "Step into Fitting Room"),
-        (47.3, *ev["pick_hoodie"], "Pick Hoodie"),
-        (48.6, *ev["pick_pant"], "Pick Sweat Pant"),
-        (49.9, *ev["dress_btn_2"], "Step into Fitting Room"),
-        (53.6, *ev["pick_tee"], "Pick Oversized Tee"),
-        (54.9, *ev["tuck_in"], "Tucked In"),
-        (56.2, *ev["dress_btn_3"], "Step into Fitting Room"),
+        (15.2, *ev["url_input"], "Focus URL"),
+        (19.5, *ev["illustrate_btn"], "Click Illustrate"),
+        (25.0, *ev["sort_select"], "Sort: Tops First"),
+        (29.0, *ev["pant_analyze"], "Click Analyze"),
+        (34.5, *ev["mode_orig"], "Original Photo"),
+        (50.0, *ev["tab_capsule"], "Capsule Wardrobe"),
+        (56.5, *ev["pick_top1"], "Pick Top"),
+        (58.2, *ev["pick_shorts"], "Pick Shorts"),
+        (59.8, *ev["dress_btn"], "Step into Fitting Room"),
+        (66.0, *ev["pick_hoodie"], "Pick Hoodie"),
+        (67.7, *ev["pick_pant"], "Pick Sweat Pant"),
+        (69.3, *ev["dress_btn_2"], "Step into Fitting Room"),
+        (75.5, *ev["pick_tee"], "Pick Oversized Tee"),
+        (77.2, *ev["tuck_in"], "Tucked In"),
+        (78.8, *ev["dress_btn_3"], "Step into Fitting Room"),
     ]
 
 
@@ -281,6 +280,19 @@ def cursor_pos_at(t: float, events: List[Tuple[float, int, int, str]]) -> Tuple[
             u = u * u * (3.0 - 2.0 * u)
             return int(x0 + (x1 - x0) * u), int(y0 + (y1 - y0) * u)
     return events[-1][1], events[-1][2]
+
+
+def draw_focus_highlight(draw: ImageDraw.ImageDraw, box: Tuple[int, int, int, int], label: str, t: float) -> None:
+    """Draw a clean animated spotlight frame + tag on the left edge of a drawer section."""
+    x1, y1, x2, y2 = box
+    pad = 6
+    pulse = 3 + int(1.5 * (0.5 + 0.5 * math.sin(t * 6.0)))
+    draw.rounded_rectangle((x1 - pad, y1 - pad, x2 + pad, y2 + pad), radius=16, outline=SAGE, width=pulse)
+    tw = int(draw.textlength(label, font=F_SMALL)) + 20
+    tx1 = x1 - tw - 16
+    ty1 = max(20, y1)
+    draw.rounded_rectangle((tx1, ty1, tx1 + tw, ty1 + 26), radius=13, fill=SAGE)
+    draw.text((tx1 + 10, ty1 + 5), label, font=F_SMALL, fill=CARD)
 
 
 def draw_cursor_and_clicks(draw: ImageDraw.ImageDraw, t: float, events: List[Tuple[float, int, int, str]]) -> None:
@@ -326,6 +338,8 @@ def main() -> None:
     ui_drawer_illus = load_ui("04_drawer_illus.png")
     ui_drawer_orig = load_ui("05_drawer_orig.png")
     ui_drawer_mat = load_ui("05b_drawer_material.png")
+    ui_drawer_care = load_ui("05c_drawer_care.png")
+    care_box = tuple(json.loads(EVENTS_FILE.read_text(encoding="utf-8"))["care_box"])
     ui_before_capsule = load_ui("05b_before_capsule.png")
     ui_cap_def = load_ui("06_capsule_default.png")
     ui_mix_s1a = load_ui("07_mix_s1a.png")
@@ -380,100 +394,119 @@ def main() -> None:
     for frame_idx in range(TOTAL_FRAMES):
         t = frame_idx / FPS
 
-        if t < 10.0:
-            # 0:00 - 0:10 (10s): Target Audience & Value Proposition
+        if t < 12.0:
+            # 0:00 - 0:12 (12s): Target Audience & Value Proposition
             canvas = Image.new("RGB", (W, H), BG)
             draw = ImageDraw.Draw(canvas)
             draw_header(draw, "Just Build Lah! · Pitch")
             draw.rounded_rectangle((110, 170, W - 110, 560), radius=32, fill=CARD, outline=BORDER, width=2)
-            draw_typed_block(draw, (W // 2, 230), "Built for anyone trading fast fashion for lasting, quality pieces.", t, 0.5, F_TYPE_MD, 960, INK, 22.0, line_height=30, centered=True)
-            if t >= 4.2:
+            draw_typed_block(draw, (W // 2, 230), "Built for anyone trading fast fashion for lasting, quality pieces.", t, 0.6, F_TYPE_MD, 960, INK, 20.0, line_height=30, centered=True)
+            if t >= 4.8:
                 draw.rounded_rectangle((140, 340, W - 140, 455), radius=26, fill=SAGE_BG, outline=SAGE, width=2)
-                draw_typed_block(draw, (W // 2, 378), "Slow Sunday: paste any link -> illustrated wardrobe + 'Worth It?' audit.", t, 4.5, F_TYPE_MD, 900, SAGE_INK, 22.0, line_height=30, cursor_after_done=True, centered=True)
+                draw_typed_block(draw, (W // 2, 378), "Slow Sunday: paste any link -> illustrated wardrobe + 'Worth It?' audit.", t, 5.2, F_TYPE_MD, 900, SAGE_INK, 20.0, line_height=30, cursor_after_done=True, centered=True)
 
-        elif t < 60.0:
-            # 0:10 - 1:00 (50s): Frame-accurate Live Demo (unhurried Analyze + full-body Capsule)
-            if t < 16.0:
-                if t < 13.0:
+        elif t < 85.0:
+            # 0:12 - 1:25 (73s): Unhurried Live Product Demo
+            if t < 19.5:
+                if t < 15.3:
                     canvas = ui_landing.copy()
                 else:
-                    frac = (t - 13.0) / (16.0 - 13.0)
+                    frac = (t - 15.3) / (19.5 - 15.3)
                     idx = min(len(type_frames) - 1, int(frac * len(type_frames)))
                     canvas = type_frames[idx].copy()
                 draw = ImageDraw.Draw(canvas)
-                draw_caption_bar(draw, "User Story", "Before buying, they paste a link instead of juggling 20 tabs.", t, 10.2, 26.0)
-            elif t < 19.8:
+                draw_caption_bar(draw, "User Story", "Before buying, they paste a link instead of juggling 20 tabs.", t, 12.2, 24.0)
+            elif t < 25.0:
                 canvas = ui_banner.copy()
                 draw = ImageDraw.Draw(canvas)
-                draw_caption_bar(draw, "Zero-Token Cache", "Already in her wardrobe? Slow Sunday skips re-rendering ($0).", t, 16.2, 26.0)
-            elif t < 22.5:
-                canvas = ui_sorted.copy() if t < 21.2 else ui_before_analyze.copy()
+                draw_caption_bar(draw, "Zero-Token Cache", "Already in her wardrobe? Slow Sunday skips re-rendering ($0).", t, 19.8, 24.0)
+            elif t < 29.0:
+                canvas = ui_sorted.copy() if t < 27.2 else ui_before_analyze.copy()
                 draw = ImageDraw.Draw(canvas)
-                draw_caption_bar(draw, "Sort & Inspect", "She sorts by Tops First, then clicks Analyze to audit the garment.", t, 19.8, 26.0)
-            elif t < 36.5:
-                if t < 26.5:
+                draw_caption_bar(draw, "Sort & Inspect", "She sorts by Tops First, then clicks Analyze to audit the garment.", t, 25.2, 24.0)
+            elif t < 50.0:
+                if t < 34.5:
                     canvas = ui_drawer_illus.copy()
                     tag = "Craft & Price Note"
                     cap = "Gemini 4 Hydrogen reviews the price-to-craft verdict: Fair for Craft."
-                    cstart = 22.8
-                elif t < 30.0:
+                    cstart = 29.3
+                    cps_val = 22.0
+                    fbox, flabel = (927, 519, 1251, 675), "Price-to-Craft Verdict"
+                elif t < 39.5:
                     canvas = ui_drawer_orig.copy()
                     tag = "Original Photo"
                     cap = "Toggles Original Photo to inspect real seams, then reads full fabric specs:"
-                    cstart = 26.8
+                    cstart = 34.8
+                    cps_val = 22.0
+                    fbox, flabel = (927, 67, 1251, 394), "Inspect Real Photo"
                 else:
-                    canvas = ui_drawer_mat.copy()
-                    tag = "Material & Durability"
-                    cap = "Material durability (pilling risk), construction & 3-5 season lifespan."
-                    cstart = 31.2
+                    if t < 43.0:
+                        canvas = ui_drawer_mat.copy()
+                        tag = "Material & Durability"
+                        cap = "70% cotton / 30% poly fleece: soft & breathable, notes pilling risk."
+                        cstart = 39.5
+                        fbox, flabel = (927, 387, 1251, 478), "Material & Durability"
+                    elif t < 46.5:
+                        canvas = ui_drawer_mat.copy()
+                        tag = "Cutting & Construction"
+                        cap = "Inspects balloon-leg cut, elastic cuffs & contrast coverstitching."
+                        cstart = 43.0
+                        fbox, flabel = (927, 490, 1251, 592), "Cutting & Construction"
+                    else:
+                        canvas = ui_drawer_care.copy()
+                        tag = "Care & Lifespan"
+                        cap = "Cold wash inside out, line dry · Est. 3-5 seasons lifespan."
+                        cstart = 46.5
+                        fbox, flabel = care_box, "Care & Lifespan"
+                    cps_val = 28.0
                 draw = ImageDraw.Draw(canvas)
-                draw_caption_bar(draw, tag, cap, t, cstart, 24.0)
+                draw_focus_highlight(draw, fbox, flabel, t)
+                draw_caption_bar(draw, tag, cap, t, cstart, cps_val)
             else:
-                if t < 40.8:
-                    canvas = ui_before_capsule.copy() if t < 37.0 else ui_cap_def.copy()
+                if t < 56.5:
+                    canvas = ui_before_capsule.copy() if t < 50.6 else ui_cap_def.copy()
                     tag = "Capsule Wardrobe"
                     cap = "In Capsule Wardrobe, default avatar wears black tee & joggers."
-                    cstart = 36.6
-                elif t < 47.3:
-                    if t < 42.1:
+                    cstart = 50.3
+                elif t < 66.0:
+                    if t < 58.2:
                         canvas = ui_mix_s1a.copy()
-                    elif t < 43.4:
+                    elif t < 59.8:
                         canvas = ui_mix_s1b.copy()
                     else:
                         canvas = ui_mix_l1.copy()
                     tag = "Mix & Match · Look 1"
                     cap = "Mixes Seamless Top + Run Shorts -> clicks Step into Fitting Room."
-                    cstart = 40.5
-                elif t < 53.6:
-                    if t < 48.6:
+                    cstart = 56.2
+                elif t < 75.5:
+                    if t < 67.7:
                         canvas = ui_mix_s2a.copy()
-                    elif t < 49.9:
+                    elif t < 69.3:
                         canvas = ui_mix_s2b.copy()
                     else:
                         canvas = ui_mix_l2.copy()
                     tag = "Mix & Match · Look 2"
                     cap = "Swaps to Oversized Hoodie + Pink Fleece Pant for a cozy look."
-                    cstart = 47.0
+                    cstart = 65.8
                 else:
-                    if t < 54.9:
+                    if t < 77.2:
                         canvas = ui_mix_s3a.copy()
-                    elif t < 56.2:
+                    elif t < 78.8:
                         canvas = ui_mix_tucked.copy()
                     else:
                         canvas = ui_mix_l3.copy()
-                    tag = "Mix & Match · Tucked In/Out"
+                    tag = "Mix & Match · Tucked In"
                     cap = "Swaps to Oversized Tee & toggles Tucked In / Tucked Out styling."
-                    cstart = 53.2
+                    cstart = 75.3
                 draw = ImageDraw.Draw(canvas)
-                draw_caption_bar(draw, tag, cap, t, cstart, 26.0)
+                draw_caption_bar(draw, tag, cap, t, cstart, 24.0)
             draw_cursor_and_clicks(draw, t, mouse_events)
 
         elif t < 150.0:
-            # 1:00 - 2:30 (90s): Technicality & Use of Gemini
+            # 1:25 - 2:30 (65s): Crisp, faster Technicality & Use of Gemini
             canvas = Image.new("RGB", (W, H), BG)
             draw = ImageDraw.Draw(canvas)
-            if t < 90.0:
-                # Part A (60 - 90s): Extraction & Illustration Pipeline
+            if t < 107.0:
                 draw_header(draw, "Tech 1/3 · Extraction & Illustration")
                 paste_rounded(canvas, img_pant_orig, (85, 165), radius=22)
                 draw.text((155, 490), "Original Photo", font=F_SMALL, fill=MUTED)
@@ -484,14 +517,13 @@ def main() -> None:
                 draw.rounded_rectangle((660, 145, W - 75, 585), radius=26, fill=TERM_BG)
                 draw.text((692, 175), "GEMINI EXTRACTION + ILLUSTRATION", font=F_SMALL, fill=MUTED)
                 box_w = (W - 105) - 692
-                draw_typed_block(draw, (692, 215), "1. URL Extraction: gemini-4-neon + url_context + google_search", t, 61.5, F_TYPE_SM, box_w, TERM_GREEN, 22.0, line_height=24)
-                draw_typed_block(draw, (692, 275), "-> Strict JSON schema outputs title, price, fabric, category & CDNs", t, 66.0, F_TYPE_SM, box_w, TERM_TEXT, 22.0, line_height=24)
-                draw_typed_block(draw, (692, 355), "2. Painterly Illustration: gemini-nano-banana-2.1 + style_ref.jpg", t, 72.0, F_TYPE_SM, box_w, TERM_GREEN, 22.0, line_height=24)
-                draw_typed_block(draw, (692, 415), "-> Strips models/backgrounds; preserves 99% cut, print & color", t, 77.5, F_TYPE_SM, box_w, TERM_TEXT, 22.0, line_height=24)
-                draw_typed_block(draw, (692, 480), "-> Truncates product description[:300] to keep input tokens lean", t, 83.0, F_TYPE_SM, box_w, TERM_TEXT, 22.0, line_height=24, cursor_after_done=True)
+                draw_typed_block(draw, (692, 215), "1. URL Extraction: gemini-4-neon + url_context + google_search", t, 86.0, F_TYPE_SM, box_w, TERM_GREEN, 28.0, line_height=24)
+                draw_typed_block(draw, (692, 275), "-> Strict JSON schema outputs title, price, fabric, category & CDNs", t, 89.2, F_TYPE_SM, box_w, TERM_TEXT, 28.0, line_height=24)
+                draw_typed_block(draw, (692, 355), "2. Painterly Illustration: gemini-nano-banana-2.1 + style_ref.jpg", t, 93.5, F_TYPE_SM, box_w, TERM_GREEN, 28.0, line_height=24)
+                draw_typed_block(draw, (692, 415), "-> Strips models/backgrounds; preserves 99% cut, print & color", t, 97.0, F_TYPE_SM, box_w, TERM_TEXT, 28.0, line_height=24)
+                draw_typed_block(draw, (692, 480), "-> Truncates product description[:300] to keep input tokens lean", t, 100.8, F_TYPE_SM, box_w, TERM_TEXT, 28.0, line_height=24, cursor_after_done=True)
 
-            elif t < 120.0:
-                # Part B (90 - 120s): Multimodal Craft Audit & Try-On Conditioning
+            elif t < 128.0:
                 draw_header(draw, "Tech 2/3 · Multimodal Craft & Try-On")
                 paste_rounded(canvas, img_avatar_def, (85, 165), radius=22)
                 draw.text((145, 490), "Default Basics", font=F_SMALL, fill=MUTED)
@@ -502,21 +534,20 @@ def main() -> None:
                 draw.rounded_rectangle((660, 145, W - 75, 585), radius=26, fill=TERM_BG)
                 draw.text((692, 175), "MULTIMODAL AUDIT + VIRTUAL TRY-ON", font=F_SMALL, fill=MUTED)
                 box_w = (W - 105) - 692
-                draw_typed_block(draw, (692, 220), "3. 'Worth It?' Tailor Audit: gemini-4-hydrogen (image + text)", t, 91.5, F_TYPE_SM, box_w, TERM_GREEN, 22.0, line_height=24)
-                draw_typed_block(draw, (692, 285), "-> Evaluates pilling risk, seam craft, care & lifespan vs price", t, 97.0, F_TYPE_SM, box_w, TERM_TEXT, 22.0, line_height=24)
-                draw_typed_block(draw, (692, 370), "4. Virtual Try-On: gemini-nano-banana-2.1 multi-image conditioning", t, 103.5, F_TYPE_SM, box_w, TERM_GREEN, 22.0, line_height=24)
-                draw_typed_block(draw, (692, 435), "-> Capped at 6 garment images; auto-fills missing black tee/joggers", t, 109.5, F_TYPE_SM, box_w, TERM_TEXT, 22.0, line_height=24, cursor_after_done=True)
+                draw_typed_block(draw, (692, 220), "3. 'Worth It?' Tailor Audit: gemini-4-hydrogen (image + text)", t, 108.0, F_TYPE_SM, box_w, TERM_GREEN, 28.0, line_height=24)
+                draw_typed_block(draw, (692, 285), "-> Evaluates pilling risk, seam craft, care & lifespan vs price", t, 112.0, F_TYPE_SM, box_w, TERM_TEXT, 28.0, line_height=24)
+                draw_typed_block(draw, (692, 370), "4. Virtual Try-On: gemini-nano-banana-2.1 multi-image conditioning", t, 116.5, F_TYPE_SM, box_w, TERM_GREEN, 28.0, line_height=24)
+                draw_typed_block(draw, (692, 435), "-> Capped at 6 garment images; auto-fills missing black tee/joggers", t, 120.5, F_TYPE_SM, box_w, TERM_TEXT, 28.0, line_height=24, cursor_after_done=True)
 
             else:
-                # Part C (120 - 150s): Zero-Waste Billing & Concurrency Engine
                 draw_header(draw, "Tech 3/3 · Zero-Waste Billing Engine")
                 draw.rounded_rectangle((95, 140, W - 95, 605), radius=28, fill=TERM_BG)
                 draw.text((140, 175), "STARTUP TOKEN & CONCURRENCY ARCHITECTURE (FastAPI)", font=F_SMALL, fill=MUTED)
                 term_w = (W - 135) - 140
-                draw_typed_block(draw, (140, 228), "5. Startup Billing Engine (FastAPI):", t, 121.5, F_TYPE_MD, term_w, TERM_TEXT, 22.0, line_height=28)
-                draw_typed_block(draw, (140, 295), "[ok] _normalize_url + url_cache.json -> $0 on repeat/deleted links", t, 126.0, F_TYPE_SM, term_w, TERM_GREEN, 24.0, line_height=24)
-                draw_typed_block(draw, (140, 355), "[ok] _run_deduped lock -> prevents 2x concurrent API billing", t, 132.5, F_TYPE_SM, term_w, TERM_GREEN, 24.0, line_height=24)
-                draw_typed_block(draw, (140, 415), "[ok] Fail-cheaply validation + 11/11 unit tests pass in 0.18s", t, 139.0, F_TYPE_SM, term_w, TERM_GREEN, 24.0, line_height=24, cursor_after_done=True)
+                draw_typed_block(draw, (140, 228), "5. Startup Billing Engine (FastAPI):", t, 129.0, F_TYPE_MD, term_w, TERM_TEXT, 28.0, line_height=28)
+                draw_typed_block(draw, (140, 295), "[ok] _normalize_url -> $0 on active duplicates; delete lets you re-render", t, 132.5, F_TYPE_SM, term_w, TERM_GREEN, 30.0, line_height=24)
+                draw_typed_block(draw, (140, 355), "[ok] _run_deduped lock -> prevents 2x concurrent API billing", t, 137.5, F_TYPE_SM, term_w, TERM_GREEN, 30.0, line_height=24)
+                draw_typed_block(draw, (140, 415), "[ok] Fail-cheaply validation + 12/12 unit tests pass in 0.19s", t, 142.0, F_TYPE_SM, term_w, TERM_GREEN, 30.0, line_height=24, cursor_after_done=True)
                 draw.text((140, 525), "Audio track: Generated locally with Gemini Lyria 3.5 + synthesized keystrokes.", font=F_SMALL, fill=MUTED)
 
         else:

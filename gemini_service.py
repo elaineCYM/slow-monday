@@ -157,9 +157,12 @@ def render_avatar_outfit(
     tuck_clause = ""
     if "dress" not in cats:
         if tuck_style == "tucked":
-            tuck_clause = "Style the top neatly tucked into the waistband of the bottoms. "
+            tuck_clause = "Style the top neatly tucked into the waistband of the bottoms so the waistband is clearly visible. "
         else:
-            tuck_clause = "Style the top naturally untucked, draped over the waistband of the bottoms. "
+            tuck_clause = (
+                "IMPORTANT: Leave the top completely UNTUCKED, hanging loose and naturally outside the bottoms "
+                "so its bottom hem completely covers the waistband and upper hip—do NOT tuck or French-tuck any part of the top into the bottoms. "
+            )
 
     prompt = (
         "Using the first image as the exact art style, lighting, cozy sunlit room, arched wooden floor mirror, "

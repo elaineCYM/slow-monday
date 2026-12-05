@@ -64,9 +64,12 @@ def main() -> None:
         page.wait_for_timeout(350)
         snap(page, "03b_sorted_tops")
 
-        # 4. Click Analyze on LSKD Fleece Pant -> Drawer
+        # 4. Click Analyze on LSKD Fleece Pant -> Drawer (extra scroll so Analyze sits well above bottom caption bar)
         pant_analyze = "article.pin-card:has-text('Power Play Stitch Up') button:has-text('Analyze')"
-        events["pant_analyze"] = viewport_center(page, pant_analyze)
+        page.locator(pant_analyze).first.scroll_into_view_if_needed()
+        page.evaluate("window.scrollBy(0, 140)")
+        page.wait_for_timeout(150)
+        events["pant_analyze"] = viewport_center(page, pant_analyze, scroll=False)
         snap(page, "03c_before_analyze")
         page.locator(pant_analyze).first.click()
         page.wait_for_timeout(450)
@@ -78,10 +81,23 @@ def main() -> None:
         page.wait_for_timeout(300)
         snap(page, "05_drawer_orig")
 
-        # 5b. Scroll inside #analysis-drawer to show Material & Durability, Cutting & Construction, Care & Lifespan
+        # 5b. Scroll inside #analysis-drawer to show Material & Durability, Cutting & Construction
         page.locator("#analysis-drawer").evaluate("el => el.scrollTop = 340")
         page.wait_for_timeout(300)
         snap(page, "05b_drawer_material")
+
+        # 5c. Scroll further so Care & Lifespan sits cleanly above the bottom caption bar
+        page.locator("#analysis-drawer").evaluate("el => el.scrollTop = el.scrollHeight")
+        page.wait_for_timeout(300)
+        box = page.locator("#d-care").locator("..").bounding_box()
+        sx, sy = 1280.0 / 1440.0, 720.0 / 810.0
+        events["care_box"] = [
+            int(box["x"] * sx),
+            int(box["y"] * sy),
+            int((box["x"] + box["width"]) * sx),
+            int((box["y"] + box["height"]) * sy),
+        ]
+        snap(page, "05c_drawer_care")
 
         # Close drawer & scroll back to top for Capsule tab
         events["drawer_close"] = viewport_center(page, "#analysis-drawer button:has-text('Close')")
