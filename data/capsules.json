@@ -1,0 +1,45 @@
+[
+  {
+    "id": "d95dc4cbec",
+    "name": "Capsule Look #3",
+    "item_ids": [
+      "37aac832a0",
+      "433b4b6358"
+    ],
+    "item_titles": [
+      "Twist Sports Bra D/DD/E - Black",
+      "Run Around 2-In-1 Shorts"
+    ],
+    "tuck_style": "untucked",
+    "avatar_image": "/static/media/capsule_d95dc4cbec.jpg",
+    "created_at": 1796451193
+  },
+  {
+    "id": "565eeb75a3",
+    "name": "Capsule Look #2",
+    "item_ids": [
+      "433b4b6358",
+      "bc2f56d389"
+    ],
+    "item_titles": [
+      "Training Oversized T-Shirt",
+      "Run Around 2-In-1 Shorts"
+    ],
+    "avatar_image": "/static/media/capsule_565eeb75a3.jpg",
+    "created_at": 1796450962
+  },
+  {
+    "id": "38828cbe9d",
+    "name": "Capsule Look #1",
+    "item_ids": [
+      "13b2cf4992",
+      "bc2f56d389"
+    ],
+    "item_titles": [
+      "Power Play Stitch Up Fleece Sweat Pant - Pink Rose-Scarlet",
+      "Training Oversized T-Shirt"
+    ],
+    "avatar_image": "/static/media/capsule_38828cbe9d.jpg",
+    "created_at": 1796450919
+  }
+]

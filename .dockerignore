@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+tests/
+demo_raw/
+*.mp4
+*.mp3
+*.wav
+build_demo_video.py
+capture_ui_demo.py

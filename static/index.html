@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Slow Sunday — Shop with Intention</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background-color: #FCF8F3;
+      color: #3E332E;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .serif {
+      font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+    }
+    .soft-shadow {
+      box-shadow: 0 10px 30px -10px rgba(88, 67, 56, 0.08);
+    }
+    .linen-surface {
+      background-color: #F6EFE6;
+      background-image: radial-gradient(rgba(166, 137, 122, 0.10) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+    .masonry {
+      column-count: 1;
+      column-gap: 1.5rem;
+    }
+    @media (min-width: 640px) {
+      .masonry { column-count: 2; column-gap: 1.75rem; }
+    }
+    @media (min-width: 1024px) {
+      .masonry { column-count: 3; column-gap: 2rem; }
+    }
+    .pin-card {
+      break-inside: avoid;
+      margin-bottom: 2rem;
+    }
+    .garment-hover {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .garment-hover:hover {
+      transform: translateY(-3px);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-[#EED6D3] selection:text-[#3E332E]">
+
+  <!-- Header -->
+  <header class="max-w-6xl mx-auto px-5 sm:px-10 pt-8 pb-5">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-6 border-b border-[#EDE3D8]">
+      <div class="space-y-1">
+        <div class="flex items-baseline gap-2.5">
+          <h1 class="serif italic text-3xl tracking-tight text-[#3E332E]">Slow Sunday</h1>
+          <span class="inline-block w-1.5 h-1.5 rounded-full bg-[#D79E98] mb-1"></span>
+        </div>
+        <p class="text-xs tracking-wide text-[#938278]">shop with intention · curate before you buy</p>
+      </div>
+
+      <nav class="flex items-center gap-1.5 bg-[#F5EDE4] p-1 rounded-full border border-[#EAE0D4] self-start md:self-auto overflow-x-auto">
+        <button id="tab-moodboard" onclick="setView('moodboard')" class="px-4 py-1.5 rounded-full text-xs font-medium bg-[#FFFDFB] text-[#3E332E] soft-shadow transition whitespace-nowrap">
+          Browse Wardrobe
+        </button>
+        <button id="tab-capsule" onclick="setView('capsule')" class="px-4 py-1.5 rounded-full text-xs font-medium text-[#8B7A70] hover:text-[#3E332E] transition whitespace-nowrap">
+          Capsule Wardrobe
+        </button>
+      </nav>
+    </div>
+
+    <!-- Product Link Paster -->
+    <form onsubmit="handleIllustrate(event)" class="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 max-w-2xl">
+      <div class="flex-1 flex items-center bg-[#FFFDFB] border border-[#E9DFD3] rounded-full px-4 py-2.5 soft-shadow focus-within:border-[#D3A6A0] transition">
+        <input
+          id="url-input"
+          type="url"
+          required
+          placeholder="Paste a real product link (e.g. LSKD, COS, Everlane)..."
+          class="w-full bg-transparent text-sm text-[#3E332E] placeholder:text-[#B3A49B] focus:outline-none"
+        />
+      </div>
+      <button id="illustrate-btn" type="submit" class="px-6 py-2.5 rounded-full bg-[#7E9680] text-[#FFFDFB] text-xs font-medium hover:bg-[#6E8570] disabled:opacity-60 transition whitespace-nowrap soft-shadow">
+        Illustrate Piece
+      </button>
+    </form>
+
+    <div id="status-banner" class="hidden mt-3 text-xs px-4 py-2.5 rounded-2xl bg-[#F5EDE4] border border-[#EAE0D4] text-[#5D4F47] flex items-center gap-2.5 max-w-2xl">
+      <span id="status-dot" class="w-2 h-2 rounded-full bg-[#7E9680] shrink-0"></span>
+      <span id="status-text"></span>
+    </div>
+  </header>
+
+  <!-- VIEW 1: BROWSE WARDROBE (MOODBOARD) -->
+  <main id="view-moodboard" class="max-w-6xl mx-auto px-5 sm:px-10 py-4">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-7">
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="setFilter('all')" data-f="all" class="f-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#EFE4DA] text-[#3E332E] transition">All</button>
+        <button onclick="setFilter('considering')" data-f="considering" class="f-btn px-3.5 py-1.5 rounded-full text-xs text-[#8B7A70] hover:text-[#3E332E] transition">Simmering</button>
+        <button onclick="setFilter('owned')" data-f="owned" class="f-btn px-3.5 py-1.5 rounded-full text-xs text-[#8B7A70] hover:text-[#3E332E] transition">In Closet</button>
+        <div class="flex items-center gap-1.5 pl-1">
+          <label for="sort-select" class="text-xs text-[#9C8B81]">Sort:</label>
+          <select id="sort-select" onchange="setSort(this.value)" class="px-3 py-1.5 rounded-full text-xs font-medium bg-[#FFFDFB] border border-[#EDE3D8] text-[#3E332E] focus:outline-none cursor-pointer">
+            <option value="newest">Newest</option>
+            <option value="category">By Category</option>
+            <option value="top">Tops First</option>
+            <option value="bottom">Bottoms First</option>
+            <option value="layer">Layers First</option>
+            <option value="dress">Dresses First</option>
+            <option value="shoes">Shoes First</option>
+            <option value="accessory">Accessories First</option>
+          </select>
+        </div>
+      </div>
+      <span class="text-xs text-[#9C8B81]">Click any piece to inspect craft, price value &amp; original photo</span>
+    </div>
+
+    <div id="masonry-grid" class="masonry"></div>
+  </main>
+
+  <!-- VIEW 2: CAPSULE WARDROBE (AVATAR MIX & MATCH) -->
+  <section id="view-capsule" class="hidden max-w-6xl mx-auto px-5 sm:px-10 py-4 space-y-6">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h2 class="serif italic text-2xl text-[#3E332E]">Capsule Wardrobe</h2>
+        <p class="text-xs text-[#938278] mt-0.5">Select pieces you’ve added and try them on your Slow Sunday avatar.</p>
+      </div>
+      <div id="capsule-stats" class="text-xs bg-[#FFFDFB] border border-[#EDE3D8] px-3.5 py-1.5 rounded-full text-[#78685F]">
+        0 pieces selected
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Left: Mirror Avatar -->
+      <div class="lg:col-span-5 bg-[#FFFDFB] border border-[#EDE3D8] rounded-[2rem] p-4 sm:p-5 soft-shadow space-y-3">
+        <div class="relative rounded-3xl overflow-hidden bg-[#F6EFE6] border border-[#EAE0D4]">
+          <img id="capsule-mirror-img" src="/static/media/default_avatar.jpg" alt="Slow Sunday Mirror Avatar" class="w-full h-auto object-cover" />
+          <div id="capsule-loading" class="hidden absolute inset-0 bg-[#FCF8F3]/80 backdrop-blur-xs flex flex-col items-center justify-center gap-2 p-6 text-center">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#7E9680] animate-ping"></span>
+            <p class="text-xs font-medium text-[#3E332E]">Dressing your Slow Sunday avatar...</p>
+            <p id="capsule-loading-sub" class="text-xs text-[#8B7A70] transition-opacity duration-300">Pairing proportions &amp; drape...</p>
+          </div>
+        </div>
+        <div id="capsule-active-caption" class="text-xs text-[#8B7A70] text-center px-2">
+          Select pieces on the right, then click <span class="font-medium text-[#3E332E]">Step into the Fitting Room</span>.
+        </div>
+      </div>
+
+      <!-- Right: Mix & Match Wardrobe Selector + Saved Looks -->
+      <div class="lg:col-span-7 space-y-5">
+        <div class="bg-[#FFFDFB] border border-[#EDE3D8] rounded-[2rem] p-5 sm:p-6 soft-shadow space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="serif text-lg text-[#3E332E]">Mix &amp; Match Pieces</h3>
+            <span class="text-xs text-[#9C8B81]">1 per category · defaults to black tee &amp; joggers</span>
+          </div>
+
+          <!-- Category Slot Requirements Bar -->
+          <div id="capsule-slots" class="flex flex-wrap items-center gap-2 text-xs"></div>
+
+          <div id="capsule-picker" class="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-[340px] overflow-y-auto pr-1"></div>
+
+          <!-- Tucked In / Tucked Out Styling Toggle (Top + Bottom) -->
+          <div id="capsule-tuck-row" class="hidden flex items-center justify-between gap-3 pt-1">
+            <span class="text-xs text-[#8B7A70]">Top Styling</span>
+            <div class="flex items-center gap-1 bg-[#F5EDE4] p-1 rounded-full border border-[#EAE0D4] text-xs">
+              <button type="button" id="tuck-untucked" onclick="setTuckStyle('untucked')" class="px-3 py-1 rounded-full bg-[#FFFDFB] text-[#3E332E] font-medium soft-shadow transition">Tucked Out</button>
+              <button type="button" id="tuck-tucked" onclick="setTuckStyle('tucked')" class="px-3 py-1 rounded-full text-[#8B7A70] hover:text-[#3E332E] transition">Tucked In</button>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-[#F1E8DC] flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+            <input
+              id="capsule-look-name"
+              type="text"
+              placeholder="Name this capsule look (e.g. Rainy Coffee Run)..."
+              class="flex-1 px-4 py-2 rounded-full bg-[#FAF6EE] border border-[#E9DFD3] text-xs text-[#3E332E] placeholder:text-[#B3A49B] focus:outline-none"
+            />
+            <button id="dress-avatar-btn" onclick="dressAvatar()" class="px-5 py-2.5 rounded-full bg-[#7E9680] text-[#FFFDFB] text-xs font-medium hover:bg-[#6E8570] disabled:opacity-50 transition whitespace-nowrap">
+              Step into the Fitting Room
+            </button>
+          </div>
+          <p id="capsule-error" class="hidden text-xs text-[#7D4A44]"></p>
+        </div>
+
+        <!-- Saved Capsule Looks -->
+        <div class="bg-[#FFFDFB] border border-[#EDE3D8] rounded-[2rem] p-5 sm:p-6 soft-shadow space-y-3">
+          <h3 class="serif text-base text-[#3E332E]">Saved Capsule Looks</h3>
+          <div id="capsule-saved-looks" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CRAFT & PRICE NOTE DRAWER -->
+  <div id="drawer-backdrop" onclick="closeDrawer()" class="hidden fixed inset-0 z-40 bg-[#3E332E]/20 backdrop-blur-[2px]"></div>
+  <aside id="analysis-drawer" class="hidden fixed top-0 right-0 z-50 h-full w-full sm:w-[430px] bg-[#FFFDFB] border-l border-[#EDE3D8] p-6 sm:p-8 flex flex-col justify-between overflow-y-auto shadow-2xl">
+    <div class="space-y-5">
+      <div class="flex items-center justify-between">
+        <span class="text-xs uppercase tracking-widest text-[#9C8B81]">Craft &amp; Price Note</span>
+        <button onclick="closeDrawer()" class="px-3 py-1 rounded-full bg-[#F6EFE6] text-xs text-[#6F5F56] hover:text-[#3E332E] transition">Close</button>
+      </div>
+
+      <!-- Preview + Illustrated / Original Toggle -->
+      <div class="rounded-3xl bg-[#F8F2EA] p-4 flex flex-col items-center gap-3 border border-[#EFE6DA]">
+        <img id="d-img" src="" alt="" class="w-full max-h-72 object-contain rounded-2xl" />
+        <div class="flex items-center gap-1 bg-[#FFFDFB] p-1 rounded-full border border-[#EAE0D4] text-xs">
+          <button id="mode-illus" onclick="setPreviewMode('illustrated')" class="px-3 py-1 rounded-full bg-[#EFE4DA] text-[#3E332E] font-medium transition">Slow Sunday</button>
+          <button id="mode-orig" onclick="setPreviewMode('original')" class="px-3 py-1 rounded-full text-[#8B7A70] hover:text-[#3E332E] transition">Original Photo</button>
+        </div>
+      </div>
+
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 id="d-title" class="serif text-xl text-[#3E332E] leading-snug"></h3>
+          <p id="d-meta" class="text-xs text-[#938278] mt-0.5"></p>
+        </div>
+        <a id="d-link" href="#" target="_blank" rel="noopener noreferrer" class="text-xs text-[#7E9680] hover:underline shrink-0 pt-1">Store link ↗</a>
+      </div>
+
+      <!-- Analysis Body -->
+      <div id="d-analysis-loading" class="hidden p-5 rounded-2xl bg-[#FAF4EC] border border-[#EFE4D6] text-xs text-[#78685F] text-center">
+        Inspecting fabric composition, seams &amp; price value with Gemini...
+      </div>
+
+      <div id="d-analysis-content" class="hidden space-y-4">
+        <div class="p-4 rounded-2xl bg-[#FAF4EC] border border-[#EFE4D6] space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs text-[#8B7A70]">Price-to-Craft Verdict</span>
+            <span id="d-badge" class="text-xs font-medium px-3 py-0.5 rounded-full"></span>
+          </div>
+          <p id="d-verdict" class="text-sm text-[#3E332E] leading-relaxed"></p>
+        </div>
+
+        <div class="space-y-3.5 text-xs leading-relaxed">
+          <div>
+            <div class="font-semibold text-[#3E332E] mb-1">Material &amp; Durability</div>
+            <p id="d-material" class="text-[#78685F]"></p>
+          </div>
+          <div class="border-t border-[#F1E8DC] pt-3">
+            <div class="font-semibold text-[#3E332E] mb-1">Cutting &amp; Construction</div>
+            <p id="d-cutting" class="text-[#78685F]"></p>
+          </div>
+          <div class="border-t border-[#F1E8DC] pt-3">
+            <div class="font-semibold text-[#3E332E] mb-1">Care &amp; Lifespan</div>
+            <p id="d-care" class="text-[#78685F]"></p>
+          </div>
+        </div>
+      </div>
+
+      <div id="d-analysis-cta" class="hidden">
+        <button id="run-analyze-btn" class="w-full py-2.5 rounded-full bg-[#3E332E] text-[#FFFDFB] text-xs font-medium hover:opacity-90 transition">
+          Analyze Durability &amp; Price Value
+        </button>
+      </div>
+    </div>
+
+    <!-- Drawer Footer Actions -->
+    <div class="pt-5 mt-6 border-t border-[#F1E8DC] flex flex-wrap items-center gap-2">
+      <button id="d-status-btn" class="flex-1 py-2.5 px-4 rounded-full bg-[#F5EDE4] text-[#3E332E] text-xs font-medium hover:bg-[#EAE0D4] transition">
+        Move to Closet
+      </button>
+      <button id="d-delete-btn" class="py-2.5 px-3 rounded-full text-xs text-[#9C8B81] hover:text-[#7D4A44] transition">
+        Remove
+      </button>
+    </div>
+  </aside>
+
+  <script>
+    let items = [];
+    let currentFilter = 'all';
+    let currentSort = 'newest';
+    let capsuleSelectedIds = [];
+    let capsuleTuckStyle = 'untucked';
+    let capsuleLooks = [];
+    let activeItem = null;
+
+    async function loadItems() {
+      const res = await fetch('/api/items');
+      items = await res.json();
+      if (capsuleSelectedIds.length === 0 && items.length > 0) {
+        capsuleSelectedIds = [items[0].id];
+      }
+      renderMoodboard();
+      renderCapsulePicker();
+    }
+
+    async function loadCapsuleLooks() {
+      const res = await fetch('/api/capsule/looks');
+      if (res.ok) {
+        capsuleLooks = await res.json();
+        renderSavedCapsuleLooks();
+      }
+    }
+
+    function daysSince(ts) {
+      const diff = Math.max(0, Math.floor((Date.now() / 1000 - ts) / 86400));
+      return diff;
+    }
+
+    function parsePrice(priceStr) {
+      const m = String(priceStr || '').replace(/,/g, '').match(/[\d.]+/);
+      return m ? parseFloat(m[0]) : 0;
+    }
+
+    function setView(v) {
+      const views = {
+        moodboard: document.getElementById('view-moodboard'),
+        capsule: document.getElementById('view-capsule'),
+      };
+      const tabs = {
+        moodboard: document.getElementById('tab-moodboard'),
+        capsule: document.getElementById('tab-capsule'),
+      };
+      const activeCls = 'px-4 py-1.5 rounded-full text-xs font-medium bg-[#FFFDFB] text-[#3E332E] soft-shadow transition whitespace-nowrap';
+      const idleCls = 'px-4 py-1.5 rounded-full text-xs font-medium text-[#8B7A70] hover:text-[#3E332E] transition whitespace-nowrap';
+
+      Object.keys(views).forEach(k => {
+        if (k === v) {
+          views[k].classList.remove('hidden');
+          tabs[k].className = activeCls;
+        } else {
+          views[k].classList.add('hidden');
+          tabs[k].className = idleCls;
+        }
+      });
+      if (v === 'capsule') {
+        renderCapsulePicker();
+        renderSavedCapsuleLooks();
+      }
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      document.querySelectorAll('.f-btn').forEach(b => {
+        b.className = b.dataset.f === f
+          ? 'f-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#EFE4DA] text-[#3E332E] transition'
+          : 'f-btn px-3.5 py-1.5 rounded-full text-xs text-[#8B7A70] hover:text-[#3E332E] transition';
+      });
+      renderMoodboard();
+    }
+
+    function setSort(s) {
+      currentSort = s;
+      renderMoodboard();
+    }
+
+    function showBanner(msg, isError = false) {
+      const el = document.getElementById('status-banner');
+      const dot = document.getElementById('status-dot');
+      const text = document.getElementById('status-text');
+      el.classList.remove('hidden');
+      dot.className = `w-2 h-2 rounded-full shrink-0 ${isError ? 'bg-[#C98A84]' : 'bg-[#7E9680]'}`;
+      text.textContent = msg;
+    }
+
+    async function handleIllustrate(e) {
+      e.preventDefault();
+      const input = document.getElementById('url-input');
+      const btn = document.getElementById('illustrate-btn');
+      const url = input.value.trim();
+      if (!url) return;
+
+      btn.disabled = true;
+      btn.textContent = 'Painting...';
+      showBanner('Extracting product photo & painting in Slow Sunday style with Gemini (usually ~20–35s)...');
+
+      try {
+        const res = await fetch('/api/illustrate-url', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail || 'Could not illustrate this link.');
+        }
+        if (data.already_exists) {
+          input.value = '';
+          showBanner(`You already have "${data.title}" in your wardrobe — no need to render it again!`);
+          setFilter('all');
+          setView('moodboard');
+          return;
+        }
+        items.unshift(data);
+        input.value = '';
+        showBanner(`Added "${data.title}" to your Simmer Shelf.`);
+        setFilter('all');
+        setView('moodboard');
+      } catch (err) {
+        showBanner(err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Illustrate Piece';
+      }
+    }
+
+    function renderMoodboard() {
+      const grid = document.getElementById('masonry-grid');
+      const catOrder = ['top', 'bottom', 'layer', 'dress', 'shoes', 'accessory'];
+      const catLabels = { top: 'Top', bottom: 'Bottom', layer: 'Layer', dress: 'Dress', shoes: 'Shoes', accessory: 'Accessory' };
+      const filtered = items
+        .filter(i => currentFilter === 'all' || i.status === currentFilter)
+        .slice()
+        .sort((a, b) => {
+          const ca = a.category || 'top';
+          const cb = b.category || 'top';
+          if (currentSort === 'newest') return (b.added_at || 0) - (a.added_at || 0);
+          if (currentSort === 'category') {
+            const diff = catOrder.indexOf(ca) - catOrder.indexOf(cb);
+            return diff !== 0 ? diff : (b.added_at || 0) - (a.added_at || 0);
+          }
+          const pa = ca === currentSort ? 0 : 1;
+          const pb = cb === currentSort ? 0 : 1;
+          if (pa !== pb) return pa - pb;
+          const diff = catOrder.indexOf(ca) - catOrder.indexOf(cb);
+          return diff !== 0 ? diff : (b.added_at || 0) - (a.added_at || 0);
+        });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<p class="text-xs text-[#938278] py-8">No pieces here yet. Paste a product link above to begin.</p>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => {
+        const days = daysSince(item.added_at);
+        const sub = item.status === 'considering'
+          ? `${item.price} · simmering ${days}d`
+          : `in closet · ${item.brand}`;
+        const catLabel = catLabels[item.category || 'top'] || 'Top';
+
+        return `
+          <article class="pin-card garment-hover group flex flex-col items-center text-center">
+            <div onclick="openDrawer('${item.id}')" class="relative cursor-pointer w-full rounded-3xl overflow-hidden border border-[#EDE3D8] soft-shadow bg-[#F6EFE6]">
+              <img src="${item.illustrated_image}" alt="${item.title}" class="w-full h-auto object-cover" />
+              <span class="absolute top-2.5 left-2.5 text-[10px] px-2.5 py-0.5 rounded-full bg-[#FFFDFB]/90 border border-[#EDE3D8] text-[#78685F] font-medium">${catLabel}</span>
+              <button
+                type="button"
+                title="Remove piece"
+                aria-label="Remove piece"
+                onclick="event.stopPropagation(); deleteItem('${item.id}')"
+                class="opacity-100 sm:opacity-0 sm:group-hover:opacity-100 absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-[#FCF8F3]/90 border border-[#E6DACB] text-[#938278] hover:text-[#7D4A44] flex items-center justify-center hover:bg-[#FAF0EE] transition shadow-xs"
+              >
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 6h18"/>
+                  <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/>
+                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                  <path d="M10 11v6"/>
+                  <path d="M14 11v6"/>
+                </svg>
+              </button>
+            </div>
+            <div class="mt-3 space-y-1 w-full px-1">
+              <div class="text-sm font-medium text-[#3E332E] leading-snug">${item.title}</div>
+              <div class="text-xs text-[#938278]">${sub}</div>
+              <div class="pt-1 flex items-center justify-center gap-3 text-xs">
+                <button onclick="openDrawer('${item.id}', true)" class="text-[#7E9680] font-medium hover:underline">Analyze</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function openDrawer(id, autoAnalyze = false) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      activeItem = item;
+      setPreviewMode('illustrated');
+
+      document.getElementById('d-title').textContent = item.title;
+      document.getElementById('d-meta').textContent = `${item.brand} · ${item.price} · ${item.material}`;
+      document.getElementById('d-link').href = item.url;
+
+      updateDrawerButtons();
+      renderAnalysisState(item);
+
+      document.getElementById('drawer-backdrop').classList.remove('hidden');
+      document.getElementById('analysis-drawer').classList.remove('hidden');
+
+      if (autoAnalyze && !item.analysis) {
+        runAnalysis(item.id);
+      }
+    }
+
+    function updateDrawerButtons() {
+      if (!activeItem) return;
+      const stBtn = document.getElementById('d-status-btn');
+      stBtn.textContent = activeItem.status === 'considering' ? 'Move to Closet' : 'Move to Simmer';
+      stBtn.onclick = () => toggleStatus(activeItem.id);
+
+      document.getElementById('d-delete-btn').onclick = () => deleteItem(activeItem.id);
+    }
+
+    function renderAnalysisState(item) {
+      const loading = document.getElementById('d-analysis-loading');
+      const content = document.getElementById('d-analysis-content');
+      const cta = document.getElementById('d-analysis-cta');
+
+      loading.classList.add('hidden');
+      if (item.analysis) {
+        cta.classList.add('hidden');
+        content.classList.remove('hidden');
+        const a = item.analysis;
+        document.getElementById('d-verdict').textContent = a.verdict_summary;
+        document.getElementById('d-material').textContent = a.material_durability;
+        document.getElementById('d-cutting').textContent = a.cutting_construction;
+        document.getElementById('d-care').textContent = a.care_lifespan;
+
+        const badge = document.getElementById('d-badge');
+        badge.textContent = a.verdict_label;
+        badge.className = a.verdict_tone === 'warn'
+          ? 'text-xs font-medium px-3 py-0.5 rounded-full bg-[#F2DCD8] text-[#7D4A44]'
+          : 'text-xs font-medium px-3 py-0.5 rounded-full bg-[#E1ECE1] text-[#3F5942]';
+      } else {
+        content.classList.add('hidden');
+        cta.classList.remove('hidden');
+        document.getElementById('run-analyze-btn').onclick = () => runAnalysis(item.id);
+      }
+    }
+
+    async function runAnalysis(id) {
+      document.getElementById('d-analysis-cta').classList.add('hidden');
+      document.getElementById('d-analysis-loading').classList.remove('hidden');
+      try {
+        const res = await fetch(`/api/items/${id}/analyze`, { method: 'POST' });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Analysis failed.');
+        const item = items.find(i => i.id === id);
+        if (item) {
+          item.analysis = data;
+          if (activeItem && activeItem.id === id) renderAnalysisState(item);
+        }
+      } catch (err) {
+        document.getElementById('d-analysis-loading').textContent = err.message;
+      }
+    }
+
+    async function toggleStatus(id) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      const next = item.status === 'considering' ? 'owned' : 'considering';
+      const res = await fetch(`/api/items/${id}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: next }),
+      });
+      if (res.ok) {
+        item.status = next;
+        updateDrawerButtons();
+        renderMoodboard();
+      }
+    }
+
+    async function deleteItem(id) {
+      const res = await fetch(`/api/items/${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        items = items.filter(i => i.id !== id);
+        capsuleSelectedIds = capsuleSelectedIds.filter(x => x !== id);
+        if (activeItem && activeItem.id === id) {
+          closeDrawer();
+        }
+        renderMoodboard();
+        renderCapsulePicker();
+      }
+    }
+
+    function setPreviewMode(mode) {
+      if (!activeItem) return;
+      const img = document.getElementById('d-img');
+      const mIllus = document.getElementById('mode-illus');
+      const mOrig = document.getElementById('mode-orig');
+      if (mode === 'illustrated') {
+        img.src = activeItem.illustrated_image;
+        mIllus.className = 'px-3 py-1 rounded-full bg-[#EFE4DA] text-[#3E332E] font-medium transition';
+        mOrig.className = 'px-3 py-1 rounded-full text-[#8B7A70] hover:text-[#3E332E] transition';
+      } else {
+        img.src = activeItem.original_image;
+        mOrig.className = 'px-3 py-1 rounded-full bg-[#EFE4DA] text-[#3E332E] font-medium transition';
+        mIllus.className = 'px-3 py-1 rounded-full text-[#8B7A70] hover:text-[#3E332E] transition';
+      }
+    }
+
+    function closeDrawer() {
+      document.getElementById('drawer-backdrop').classList.add('hidden');
+      document.getElementById('analysis-drawer').classList.add('hidden');
+    }
+
+    let capsuleDebounceTimer = null;
+    let capsuleRequestSeq = 0;
+    let capsuleTipTimer = null;
+    const CAPSULE_LOADING_TIPS = [
+      'Pairing proportions & drape...',
+      'Checking how the colors sit together...',
+      'Stepping in front of the mirror...',
+    ];
+
+    function startCapsuleTips() {
+      stopCapsuleTips();
+      const sub = document.getElementById('capsule-loading-sub');
+      if (!sub) return;
+      let idx = 0;
+      sub.textContent = CAPSULE_LOADING_TIPS[0];
+      capsuleTipTimer = setInterval(() => {
+        idx = (idx + 1) % CAPSULE_LOADING_TIPS.length;
+        sub.textContent = CAPSULE_LOADING_TIPS[idx];
+      }, 4000);
+    }
+
+    function stopCapsuleTips() {
+      if (capsuleTipTimer) {
+        clearInterval(capsuleTipTimer);
+        capsuleTipTimer = null;
+      }
+    }
+
+    const CAT_LABELS = {
+      top: 'Top',
+      bottom: 'Bottom',
+      layer: 'Layer',
+      dress: 'Dress',
+      shoes: 'Shoes',
+      accessory: 'Accessory',
+    };
+
+    function isCapsuleReady(selectedItems) {
+      return selectedItems.length > 0;
+    }
+
+    function toggleCapsuleItem(id) {
+      const clicked = items.find(i => i.id === id);
+      if (!clicked) return;
+      const cat = clicked.category || 'top';
+
+      if (capsuleSelectedIds.includes(id)) {
+        capsuleSelectedIds = capsuleSelectedIds.filter(x => x !== id);
+      } else {
+        // Enforce max 1 item per category: replace any existing item in the same category
+        capsuleSelectedIds = capsuleSelectedIds.filter(x => {
+          const existing = items.find(i => i.id === x);
+          return existing && (existing.category || 'top') !== cat;
+        });
+        capsuleSelectedIds.push(id);
+      }
+      renderCapsulePicker();
+
+      const selected = items.filter(i => capsuleSelectedIds.includes(i.id));
+      const captionEl = document.getElementById('capsule-active-caption');
+      if (!isCapsuleReady(selected)) {
+        captionEl.textContent = 'Select at least 1 piece to step into the fitting room.';
+        return;
+      }
+
+      captionEl.textContent = `Ready · ${selected.map(i => i.title).join(' + ')} — click Step into the Fitting Room.`;
+    }
+
+    function setTuckStyle(style) {
+      capsuleTuckStyle = style === 'tucked' ? 'tucked' : 'untucked';
+      const btnOut = document.getElementById('tuck-untucked');
+      const btnIn = document.getElementById('tuck-tucked');
+      if (btnOut && btnIn) {
+        const activeCls = 'px-3 py-1 rounded-full bg-[#FFFDFB] text-[#3E332E] font-medium soft-shadow transition';
+        const idleCls = 'px-3 py-1 rounded-full text-[#8B7A70] hover:text-[#3E332E] transition';
+        btnOut.className = capsuleTuckStyle === 'untucked' ? activeCls : idleCls;
+        btnIn.className = capsuleTuckStyle === 'tucked' ? activeCls : idleCls;
+      }
+    }
+
+    function renderCapsulePicker() {
+      const picker = document.getElementById('capsule-picker');
+      const stats = document.getElementById('capsule-stats');
+      const slotsEl = document.getElementById('capsule-slots');
+      const dressBtn = document.getElementById('dress-avatar-btn');
+      if (!picker) return;
+
+      const selected = items.filter(i => capsuleSelectedIds.includes(i.id));
+      const newCost = selected.filter(i => i.status === 'considering').reduce((s, i) => s + parsePrice(i.price), 0);
+      stats.textContent = `${selected.length} piece${selected.length === 1 ? '' : 's'} selected · $${newCost.toFixed(0)} new`;
+
+      const cats = new Set(selected.map(i => i.category || 'top'));
+      const ready = isCapsuleReady(selected);
+      if (dressBtn) dressBtn.disabled = !ready;
+
+      const tuckRow = document.getElementById('capsule-tuck-row');
+      if (tuckRow) {
+        const showTuck = !cats.has('dress') && (cats.has('top') || cats.has('bottom'));
+        tuckRow.classList.toggle('hidden', !showTuck);
+      }
+
+      if (slotsEl) {
+        const hasDress = cats.has('dress');
+        const slotList = [
+          { key: 'top', label: 'Top', fallback: hasDress ? '(optional)' : '(black tee)' },
+          { key: 'bottom', label: 'Bottom', fallback: hasDress ? '(optional)' : '(black joggers)' },
+          { key: 'layer', label: 'Layer', fallback: '(optional)' },
+          { key: 'dress', label: 'Dress', fallback: '(optional)' },
+        ];
+        slotsEl.innerHTML = slotList.map(s => {
+          const filled = cats.has(s.key);
+          const cls = filled
+            ? 'bg-[#E1ECE1] text-[#3F5942] border-[#C5DBC5]'
+            : 'bg-[#F6EFE6] text-[#8B7A70] border-[#E6DACB]';
+          return `<span class="px-2.5 py-1 rounded-full border ${cls} font-medium">${s.label} ${filled ? '✓' : s.fallback}</span>`;
+        }).join('');
+      }
+
+      if (items.length === 0) {
+        picker.innerHTML = `<p class="col-span-full text-xs text-[#938278]">Add a product link first to start mixing and matching.</p>`;
+        return;
+      }
+
+      picker.innerHTML = items.map(item => {
+        const active = capsuleSelectedIds.includes(item.id);
+        const catLabel = CAT_LABELS[item.category || 'top'] || 'Top';
+        return `
+          <button onclick="toggleCapsuleItem('${item.id}')" class="relative text-left rounded-2xl p-2 border transition ${active ? 'border-[#C98A84] bg-[#FAF2F0]' : 'border-[#EDE3D8] bg-[#FCF8F3] hover:border-[#D7C9BA]'}">
+            <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#FFFDFB]/90 border border-[#EDE3D8] text-[11px] font-medium text-[#6F5F56]">${catLabel}</span>
+            ${active ? '<span class="absolute top-2 right-2 w-5 h-5 rounded-full bg-[#C98A84] text-[#FFFDFB] text-xs flex items-center justify-center">✓</span>' : ''}
+            <img src="${item.illustrated_image}" alt="${item.title}" class="w-full h-28 object-cover rounded-xl mb-2" />
+            <div class="text-xs font-medium text-[#3E332E] truncate">${item.title}</div>
+            <div class="text-xs text-[#938278]">${item.status === 'considering' ? item.price : 'In Closet'}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    async function dressAvatar() {
+      const errEl = document.getElementById('capsule-error');
+      const btn = document.getElementById('dress-avatar-btn');
+      const loading = document.getElementById('capsule-loading');
+      errEl.classList.add('hidden');
+
+      const selected = items.filter(i => capsuleSelectedIds.includes(i.id));
+      if (!isCapsuleReady(selected)) {
+        errEl.textContent = 'Select at least 1 piece before stepping into the fitting room.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const seq = ++capsuleRequestSeq;
+      btn.disabled = true;
+      startCapsuleTips();
+      loading.classList.remove('hidden');
+      const name = document.getElementById('capsule-look-name').value.trim();
+
+      try {
+        const res = await fetch('/api/capsule/try-on', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ item_ids: capsuleSelectedIds, name, tuck_style: capsuleTuckStyle }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Could not render avatar outfit.');
+        if (seq !== capsuleRequestSeq) return;
+
+        document.getElementById('capsule-mirror-img').src = data.avatar_image;
+        document.getElementById('capsule-active-caption').textContent = `${data.name} · Wearing: ${data.item_titles.join(', ')}`;
+        document.getElementById('capsule-look-name').value = '';
+        await loadCapsuleLooks();
+      } catch (err) {
+        if (seq !== capsuleRequestSeq) return;
+        errEl.textContent = err.message;
+        errEl.classList.remove('hidden');
+      } finally {
+        if (seq === capsuleRequestSeq) {
+          btn.disabled = false;
+          stopCapsuleTips();
+          loading.classList.add('hidden');
+        }
+      }
+    }
+
+    function renderSavedCapsuleLooks() {
+      const container = document.getElementById('capsule-saved-looks');
+      if (!container) return;
+      if (capsuleLooks.length === 0) {
+        container.innerHTML = `<p class="col-span-full text-xs text-[#938278]">No saved capsule looks yet. Dress your avatar above to save your first look.</p>`;
+        return;
+      }
+      container.innerHTML = capsuleLooks.map(look => `
+        <div class="rounded-2xl border border-[#EDE3D8] bg-[#FCF8F3] p-2 space-y-1.5">
+          <img onclick="selectSavedLook('${look.id}')" src="${look.avatar_image}" alt="${look.name}" class="cursor-pointer w-full h-36 object-cover rounded-xl" />
+          <div class="flex items-center justify-between gap-1 px-0.5">
+            <span class="text-xs font-medium text-[#3E332E] truncate">${look.name}</span>
+            <button onclick="deleteSavedLook('${look.id}')" class="text-xs text-[#9C8B81] hover:text-[#7D4A44]">×</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function selectSavedLook(id) {
+      const look = capsuleLooks.find(l => l.id === id);
+      if (!look) return;
+      capsuleSelectedIds = [...look.item_ids];
+      document.getElementById('capsule-mirror-img').src = look.avatar_image;
+      document.getElementById('capsule-active-caption').textContent = `${look.name} · Wearing: ${look.item_titles.join(', ')}`;
+      renderCapsulePicker();
+    }
+
+    async function deleteSavedLook(id) {
+      const res = await fetch(`/api/capsule/looks/${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        capsuleLooks = capsuleLooks.filter(l => l.id !== id);
+        renderSavedCapsuleLooks();
+      }
+    }
+
+    loadItems();
+    loadCapsuleLooks();
+  </script>
+</body>
+</html>
